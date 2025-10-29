@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <title>แผนที่นักเรียน</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Prompt", sans-serif;
+    }
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+    h2 {
+      text-align: center;
+      margin: 10px 0;
+    }
+  </style>
+
+  <!-- ใส่ Google Maps API Key -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAThUaIokrJx9Xl9qMb61N8JuhOEzBSDwo"></script>
+
+  <script>
+    async function initMap() {
+      // สร้างแผนที่
+      const map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 13,
+        center: { lat: 16.816, lng: 100.32 }
+      });
+
+      // โหลดข้อมูลจากไฟล์ CSV
+      const response = await fetch("ข้อมูลชื่อนักเรียน.csv");
+      const data = await response.text();
+
+      // แยกข้อมูลเป็นแถว
+      const rows = data.split("\n").slice(1);
+
+      rows.forEach(row => {
+        const cols = row.split(",");
+
+        // กำหนดตัวแปรจากคอลัมน์
+        const [
+          รหัสประจำตัว, ชื่อ_สกุลนักเรียน, รูปนักเรียน, ที่อยู่,
+          ตำบล, อำเภอ, จังหวัด, เบอร์โทรนักเรียน,
+          เพศ, ศาสนา, ชื่อผู้ปกครอง, เบอร์ผู้ปกครอง,
+          ความสามารถพิเศษ, สถานภาพบิดามารดา, ความประพฤติ, lat, lng
+        ] = cols;
+
+        if (!lat || !lng) return;
+
+        const position = {
+          lat: parseFloat(lat),
+          lng: parseFloat(lng)
+        };
+
+        const fullName = `${ชื่อ_สกุลนักเรียน}`;
+        const fullAddress = `${ที่อยู่} ต.${ตำบล} อ.${อำเภอ} จ.${จังหวัด}`;
+
+        // สร้าง marker
+        const marker = new google.maps.Marker({
+          position,
+          map,
+          title: fullName
+        });
+
+        // แสดงข้อมูลเมื่อคลิก marker
+        const infoContent = `
+          <div style="font-size:14px;">
+            <b>${fullName}</b><br>
+            ${fullAddress}<br>
+            โทร: ${เบอร์โทรนักเรียน}<br>
+            เพศ: ${เพศ} | ศาสนา: ${ศาสนา}<br>
+            ผู้ปกครอง: ${ชื่อผู้ปกครอง} (${เบอร์ผู้ปกครอง})<br>
+            ความสามารถ: ${ความสามารถพิเศษ}<br>
+            ความประพฤติ: ${ความประพฤติ}<br>
+            <img src="${รูปนักเรียน}" width="120" style="margin-top:5px;border-radius:8px;">
+          </div>
+        `;
+
+        const infoWindow = new google.maps.InfoWindow({ content: infoContent });
+
+        marker.addListener("click", () => {
+          infoWindow.open(map, marker);
+        });
+      });
+    }
+  </script>
+</head>
+
+<body onload="initMap()">
+  <h2>📍 แผนที่แสดงข้อมูลนักเรียน</h2>
+  <div id="map"></div>
+</body>
+</html>
